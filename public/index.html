@@ -1599,5 +1599,18 @@
   }catch(e){/* keep the coming-soon placeholders */}
 })();
 </script>
+<script>
+// Return directly to the Host Portal from the private Gallery Manager.
+window.addEventListener('load', async () => {
+  if (window.location.hash !== '#host-portal') return;
+  try {
+    await openHostDashboard();
+    if (document.getElementById('host-portal-dashboard').classList.contains('hidden')) openHostModal();
+  } catch (error) {
+    openHostModal();
+  }
+  history.replaceState(null, '', window.location.pathname + window.location.search);
+});
+</script>
 </body>
 </html>
