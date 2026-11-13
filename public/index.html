@@ -711,17 +711,11 @@
 
     <!-- Host Admin Portal Modal / Full Screen Dashboard -->
     <div id="host-portal-dashboard" class="fixed inset-0 bg-gray-950 z-50 text-white overflow-y-auto hidden">
-      <section id="owner-gallery-manager" class="max-w-6xl mx-auto px-5 py-8 border-b border-gray-700">
-        <h2 class="font-serif text-3xl text-champagne-300">Wedding Photo Gallery</h2>
-        <p class="text-gray-300 text-sm my-3">Upload photos and choose up to three to feature on the homepage. All uploaded photos appear in View All Memories.</p>
-        <form onsubmit="uploadOwnerPhotos(event)" class="flex flex-wrap gap-3 items-end my-5">
-          <label class="text-sm">Caption (optional)<input id="owner-gallery-title" maxlength="100" placeholder="Our favorite moment" class="block mt-1 p-3 rounded-lg bg-gray-800 text-white border border-gray-600"></label>
-          <label class="text-sm">Choose photos<input id="owner-gallery-files" type="file" accept="image/jpeg,image/png,image/webp,image/avif" multiple required class="block mt-1 max-w-64 text-sm"></label>
-          <button id="owner-gallery-upload" type="submit" class="px-5 py-3 rounded-full bg-emerald-700 hover:bg-emerald-600 disabled:opacity-50">Upload photos</button>
-        </form>
-        <p id="owner-gallery-status" role="status" class="text-sm text-champagne-200"></p>
-        <div class="flex justify-between items-center my-4"><span id="owner-gallery-count" class="text-sm">Gallery</span><button type="button" onclick="refreshOwnerGallery().catch(e=>alert(e.message))" class="underline text-sm">Refresh photos</button></div>
-        <div id="owner-gallery-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      <section class="max-w-7xl mx-auto px-6 md:px-10 pt-8" aria-label="Wedding gallery management">
+        <a href="/owner-gallery.html" class="group flex flex-col sm:flex-row sm:items-center justify-between gap-5 rounded-3xl border border-amber-200/25 bg-gradient-to-br from-emerald-950 via-gray-900 to-gray-900 p-6 sm:p-8 shadow-xl hover:border-amber-200/60 transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-200">
+          <span class="flex items-start gap-4"><span class="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-amber-100/10 text-amber-200 text-2xl"><i class="fa-solid fa-images" aria-hidden="true"></i></span><span><span class="block text-xs uppercase tracking-[.2em] text-amber-200 mb-2">Your wedding memories</span><span class="block font-serif text-2xl sm:text-3xl text-white">Manage Photo Gallery</span><span class="block mt-2 text-sm text-gray-300">Upload photos, organize your collection, and choose up to 3 homepage favorites — in a dedicated workspace.</span></span></span>
+          <span class="inline-flex shrink-0 items-center justify-center gap-3 rounded-full bg-amber-200 text-gray-950 px-6 py-3 font-semibold text-sm group-hover:bg-white transition-colors">Open Gallery Manager <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
+        </a>
       </section>
 
         <div class="max-w-7xl mx-auto p-6 md:p-10 space-y-8">
@@ -1464,7 +1458,7 @@
           catch(err){document.getElementById('host-passcode-error').textContent=err.message;document.getElementById('host-passcode-error').classList.remove('hidden')}
         }
         async function openHostDashboard(){
-          try{await loadHostDashboardData();renderFundSettings();document.getElementById('host-portal-dashboard').classList.remove('hidden');await refreshOwnerGallery()}
+          try{await loadHostDashboardData();renderFundSettings();document.getElementById('host-portal-dashboard').classList.remove('hidden')}
           catch(e){alert('Host login required: '+e.message)}
         }
         async function closeHostDashboard(){
@@ -1563,26 +1557,6 @@
       })();
     </script>
 
-    <!-- Owner-managed wedding gallery -->
-    <script>
-    async function refreshOwnerGallery(){
-      const response=await fetch('/api/gallery',{cache:'no-store'});if(!response.ok)throw Error('Could not load gallery');
-      const photos=await response.json(),grid=document.getElementById('owner-gallery-grid');grid.replaceChildren();
-      document.getElementById('owner-gallery-count').textContent=photos.length+' photos · '+photos.filter(p=>p.featured).length+'/3 featured';
-      if(!photos.length){grid.textContent='No photos yet. Upload your first wedding memory!';return}
-      for(const photo of photos){const card=document.createElement('div');card.className='bg-gray-800 rounded-xl p-3 space-y-2';
-        const img=document.createElement('img');img.src=photo.url;img.alt=photo.title;img.loading='lazy';img.className='w-full h-44 object-cover rounded-lg';
-        const title=document.createElement('p');title.textContent=photo.title;title.className='text-sm truncate';
-        const feature=document.createElement('button');feature.textContent=photo.featured?'★ Featured — unselect':'☆ Set as featured';feature.className='px-3 py-2 rounded-lg bg-emerald-800 text-sm mr-2';
-        feature.onclick=async()=>{try{await galleryOwnerAction('featured',{id:photo.id,featured:!photo.featured});await refreshOwnerGallery()}catch(e){alert(e.message)}};
-        const del=document.createElement('button');del.textContent='Delete';del.className='px-3 py-2 rounded-lg bg-red-900 text-sm';del.onclick=async()=>{if(!confirm('Permanently delete this photo?'))return;try{await galleryOwnerAction('delete',{id:photo.id});await refreshOwnerGallery()}catch(e){alert(e.message)}};
-        card.append(img,title,feature,del);grid.append(card)}
-    }
-    async function galleryOwnerAction(action,data){const r=await fetch('/api/admin/gallery/'+action,{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});const d=await r.json();if(!r.ok)throw Error(d.error||'Request failed');return d}
-    async function uploadOwnerPhotos(event){event.preventDefault();const files=[...document.getElementById('owner-gallery-files').files];const title=document.getElementById('owner-gallery-title').value.trim();const status=document.getElementById('owner-gallery-status');if(!files.length)return;
-      const button=document.getElementById('owner-gallery-upload');button.disabled=true;
-      try{for(let i=0;i<files.length;i++){const file=files[i];status.textContent='Uploading '+(i+1)+' of '+files.length+'…';if(file.size>8*1024*1024)throw Error(file.name+' exceeds 8 MB');const r=await fetch('/api/admin/gallery/upload',{method:'POST',credentials:'same-origin',headers:{'Content-Type':file.type,'X-Photo-Title':title||file.name.replace(/\.[^.]+$/,'').slice(0,100)},body:file});const d=await r.json();if(!r.ok)throw Error(d.error||'Upload failed')}status.textContent='Photos uploaded successfully!';event.target.reset();await refreshOwnerGallery()}catch(e){status.textContent='Upload failed: '+e.message}finally{button.disabled=false}}
-    </script>
     <!-- Authenticated Host Portal editor -->
     <div id="host-edit-modal" role="dialog" aria-modal="true" aria-labelledby="host-edit-title" class="hidden fixed inset-0 z-[110] bg-black/85 items-center justify-center p-4" onclick="if(event.target===this)closeHostEdit()">
       <div class="bg-gray-950 border border-gray-700 rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto p-6 text-white">

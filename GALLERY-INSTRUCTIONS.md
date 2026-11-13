@@ -10,3 +10,7 @@
 Uploaded files are stored in R2, metadata and featured choices in D1. The homepage shows only selected featured photos; the full gallery shows every uploaded photo. If none are featured, the homepage keeps the coming-soon placeholders. The previous static `public/gallery/photos.json` is no longer used.
 
 Security: Owner endpoints require the existing host login; consider stronger host passphrases and MFA/Cloudflare Access. Avoid uploading sensitive/private photos.
+
+
+## Separate owner gallery page
+Sign in to the Host Portal on the homepage, then click **Open Gallery Manager**. This opens `/owner-gallery.html` with the existing host session. The gallery page checks `/api/admin/data` before showing upload controls. The public gallery remains `/gallery.html`.
