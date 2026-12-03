@@ -1,0 +1,1 @@
+ALTER TABLE rsvps ADD COLUMN member_names TEXT NOT NULL DEFAULT '[]';

@@ -7,6 +7,7 @@ const safeEqual=(a,b)=>{if(typeof a!=='string'||typeof b!=='string')return false
 const parseCookie=req=>Object.fromEntries((req.headers.get('Cookie')||'').split(';').map(s=>s.trim().split('=').map(decodeURIComponent)).filter(x=>x.length===2));
 async function authorized(req,env){const token=parseCookie(req).rk_host||'';const [exp,sig]=token.split('.');if(!/^\d+$/.test(exp)||Number(exp)<Date.now()||!sig)return false;return safeEqual(sig,await mac(env.SESSION_SECRET,exp))}
 const limit=(s,n)=>typeof s==='string'?s.trim().slice(0,n):'';
+const partyNames=(value,guests)=>JSON.stringify(Array.from({length:guests-1},(_,i)=>limit(Array.isArray(value)?value[i]:undefined,120)));
 async function body(req){if(Number(req.headers.get('content-length')||0)>10000)throw Error('Too large');return await req.json()}
 const fields=['kimName','kimInterac','richardName','richardZelle','richardPaypal','richardBank','richardRouting','richardAccount','richardAccountType'];
 const defaults={kimName:'Kim',kimInterac:'',richardName:'Richard',richardZelle:'',richardPaypal:'',richardBank:'',richardRouting:'',richardAccount:'',richardAccountType:'Checking'};
@@ -56,7 +57,7 @@ export async function onRequest({request,env,params}){
    if(d.website)return json({ok:true});
    const name=limit(d.name,120),email=limit(d.email,180),attendance=d.attendance,guests=Number(d.guests),note=limit(d.note,1000);
    if(!name||!/^\S+@\S+\.\S+$/.test(email)||!['accept','decline'].includes(attendance)||!Number.isInteger(guests)||guests<1||guests>5)return json({error:'Please check your RSVP fields'},400);
-   await env.DB.prepare('INSERT INTO rsvps(id,name,email,attendance,guests,note,date) VALUES(?,?,?,?,?,?,?)').bind(crypto.randomUUID(),name,email,attendance,guests,note,new Date().toISOString()).run();
+   await env.DB.prepare('INSERT INTO rsvps(id,name,email,attendance,guests,note,date,member_names) VALUES(?,?,?,?,?,?,?,?)').bind(crypto.randomUUID(),name,email,attendance,guests,note,new Date().toISOString(),partyNames(d.member_names,guests)).run();
    return json({ok:true},201);
   }
   if(path==='/guestbook'&&method==='POST'){
@@ -125,7 +126,7 @@ export async function onRequest({request,env,params}){
    if(d.table==='rsvps'){
     const name=limit(d.name,120),email=limit(d.email,180),attendance=d.attendance,guests=Number(d.guests),note=limit(d.note,1000);
     if(!name||!/^\S+@\S+\.\S+$/.test(email)||!['accept','decline'].includes(attendance)||!Number.isInteger(guests)||guests<1||guests>5)return json({error:'Check name, email, attendance and party size (1–5).'},400);
-    await env.DB.prepare('UPDATE rsvps SET name=?,email=?,attendance=?,guests=?,note=? WHERE id=?').bind(name,email,attendance,guests,note,d.id).run();
+    await env.DB.prepare('UPDATE rsvps SET name=?,email=?,attendance=?,guests=?,note=?,member_names=? WHERE id=?').bind(name,email,attendance,guests,note,partyNames(d.member_names,guests),d.id).run();
    }else{
     const name=limit(d.name,120),relation=limit(d.relation,120);
     if(typeof d.message!=='string'||d.message.trim().length>5000)return json({error:'Guestbook message must be 5,000 characters or fewer'},400);
