@@ -1,0 +1,6 @@
+WEDDING REMINDER UPDATE
+Replace public/index.html and functions/api/[[path]].js in GitHub. No SQL migration required.
+Cloudflare production secrets: RESEND_API_KEY (your Resend API key), WEDDING_EMAIL_FROM (e.g. Richard & Kim <wedding@your-verified-domain.com>, use your actual Resend verified sender domain). Never commit secrets. Redeploy.
+Open Host Portal > RSVP responses > Send Reminder beside an accepted RSVP. Confirm recipient. The service accepts one message per RSVP/email/hour using Resend idempotency; status is not delivery confirmation and resets on refresh. No bulk sending. Check Resend logs for delivery. Test with your own accepted RSVP before sending to guests.
+Email uses event details from the uploaded site. Party size is not a list of named guests. For border use, each traveler should have an individually named confirmation if desired; this is not an official travel document.
+Existing host authentication is unchanged; use strong host passcodes.

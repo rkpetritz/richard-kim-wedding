@@ -1217,6 +1217,7 @@
                     </td>
                     <td class="p-4 text-xs text-gray-400">${r.date}</td>
                     <td class="p-4 text-right">
+                        ${isAccept ? `<button type="button" onclick="sendWeddingReminder(this)" class="block ml-auto mb-2 rounded-lg border border-emerald-600 px-3 py-2 text-xs font-semibold text-emerald-300 hover:bg-emerald-900 disabled:opacity-50"><i class="fa-solid fa-envelope mr-1"></i> Send Reminder</button><span class="reminder-status block text-xs text-gray-400" role="status"></span>` : ''}
                         <button type="button" onclick="openHostEdit('rsvps',this.closest('tr').dataset.rsvpId)" class="text-xs text-champagne-300 hover:text-white p-1 mr-2" aria-label="Edit RSVP">Edit</button>
                         <button onclick="deleteRSVP('${r.id}')" class="text-xs text-red-400 hover:text-red-300 p-1">
                             <i class="fa-solid fa-trash"></i>
@@ -1524,6 +1525,17 @@
           finally{btn.disabled=false}
         }
         async function approveGuestbook(id){try{await api('admin/approve',{method:'POST',body:JSON.stringify({id})});await loadHostDashboardData();await refreshGuestbook()}catch(e){alert(e.message)}}
+        async function sendWeddingReminder(button){
+          const id=button.closest('tr').dataset.rsvpId;
+          const r=secureRsvps.find(x=>String(x.id)===id);
+          if(!r||r.attendance!=='accept')return;
+          if(!confirm('Send wedding reminder to '+r.name+' at '+r.email+'?'))return;
+          const status=button.parentElement.querySelector('.reminder-status');
+          button.disabled=true;status.textContent='Sending…';
+          try{await api('admin/reminder',{method:'POST',body:JSON.stringify({id})});status.textContent='Accepted by email service';button.textContent='Send again';}
+          catch(e){status.textContent='Not confirmed: '+e.message;}
+          finally{button.disabled=false;}
+        }
         async function deleteRSVP(id){if(!confirm('Delete this RSVP permanently?'))return;try{await api('admin/delete',{method:'POST',body:JSON.stringify({table:'rsvps',id})});await loadHostDashboardData()}catch(e){alert(e.message)}}
         async function deleteGuestbookNote(id){if(!confirm('Delete this guestbook note permanently?'))return;try{await api('admin/delete',{method:'POST',body:JSON.stringify({table:'guestbook',id})});await loadHostDashboardData();await refreshGuestbook()}catch(e){alert(e.message)}}
         async function refreshGuestbook(){try{publicGuestbook=await api('guestbook');renderGuestbook()}catch(e){console.error(e)}}
