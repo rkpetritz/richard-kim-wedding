@@ -630,8 +630,11 @@
                 </form>
             </div>
 
-            <div id="guestbook-list" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div id="guestbook-list" class="grid grid-cols-1 md:grid-cols-2 gap-6" aria-live="polite">
                 <!-- Dynamically Populated -->
+            </div>
+            <div class="text-center mt-8">
+                <a href="/wishes.html" class="inline-flex items-center gap-2 border border-champagne-400 rounded-full px-8 py-3 text-xs uppercase tracking-widest font-semibold text-gray-800 hover:bg-champagne-100 transition-colors">View All Warm Wishes <span aria-hidden="true">♡</span></a>
             </div>
         </div>
     </section>
@@ -1099,7 +1102,7 @@
 
         // Guestbook Submission & Render
         function renderGuestbook() {
-            const list = getStoredGuestbook();
+            const list = getStoredGuestbook().slice(0, 4);
             const container = document.getElementById('guestbook-list');
             container.innerHTML = '';
 
@@ -1109,10 +1112,10 @@
                 card.innerHTML = `
                     <div class="flex justify-between items-center">
                         <h4 class="font-serif text-xl text-gray-800">${escapeHtml(item.name)}</h4>
-                        <span class="text-[10px] text-gray-400">${item.date}</span>
+                        <span class="text-[10px] text-gray-400">${escapeHtml(String(item.date || "").slice(0, 10))}</span>
                     </div>
                     <span class="text-[11px] text-champagne-600 uppercase font-medium block">${escapeHtml(item.relation || 'Guest')}</span>
-                    <p class="text-gray-600 text-sm font-light leading-relaxed">"${escapeHtml(item.message)}"</p>
+                    <p class="text-gray-600 text-sm font-light leading-relaxed whitespace-pre-wrap break-words">"${escapeHtml(item.message)}"</p>
                 `;
                 container.appendChild(card);
             });

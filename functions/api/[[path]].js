@@ -35,7 +35,7 @@ export async function onRequest({request,env,params}){
    return new Response(obj.body,{headers:{'Content-Type':record.content_type,'Cache-Control':'public, max-age=3600','X-Content-Type-Options':'nosniff'}});
   }
   if(path==='/payments'&&method==='GET'){const row=await env.DB.prepare("SELECT value FROM settings WHERE key='payments'").first();return json(row?JSON.parse(row.value):defaults)}
-  if(path==='/guestbook'&&method==='GET'){const rows=await env.DB.prepare('SELECT id,name,relation,message,date FROM guestbook WHERE approved=1 ORDER BY date DESC LIMIT 100').all();return json(rows.results)}
+  if(path==='/guestbook'&&method==='GET'){const rows=await env.DB.prepare('SELECT id,name,relation,message,date FROM guestbook WHERE approved=1 ORDER BY date DESC, id DESC').all();return json(rows.results)}
   // Guest RSVP passcode is separate from both Host Portal passcodes.
   // Use a dedicated secret and rate-limit incorrect guest code attempts by IP.
   if(path==='/rsvp/verify'&&method==='POST' || path==='/rsvp'&&method==='POST'){
