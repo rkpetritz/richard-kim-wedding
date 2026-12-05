@@ -425,8 +425,8 @@
           <div class="memory-placeholder"><span class="memory-symbol">♡</span><span>The Day We Say I Do</span><small>Coming soon</small></div>
           <div class="memory-placeholder"><span class="memory-symbol">✧</span><span>Forever Begins Here</span><small>Coming soon</small></div>
         </div>
-        <p id="wedding-gallery-status" class="text-sage-700 italic font-serif text-xl sm:text-2xl mt-9">The best memories are yet to be captured. Photos coming soon. 🤍</p>
-        <a href="/gallery.html" class="inline-flex items-center gap-3 mt-7 rounded-full border border-sage-700 bg-sage-800 hover:bg-sage-900 text-white px-8 py-3 text-xs tracking-[.18em] uppercase transition-colors">View All Memories <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+        <p id="wedding-gallery-status" class="text-sage-700 italic font-serif text-xl sm:text-2xl mt-9">Our wedding day lives on through your beautiful memories. 🤍</p>
+        <a href="/gallery.html" class="inline-flex items-center gap-3 mt-7 rounded-full border border-sage-700 bg-sage-800 hover:bg-sage-900 text-white px-8 py-3 text-xs tracking-[.18em] uppercase transition-colors">View All Memories <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a> <a href="/share-photos.html" class="inline-flex items-center gap-3 mt-7 rounded-full border border-sage-700 text-sage-800 px-8 py-3 text-xs tracking-[.18em] uppercase"><i class="fa-solid fa-camera"></i> Share Your Photos</a><p class="mt-5 text-sm text-gray-600">Captured a special moment at our wedding? Share it with us!</p>
       </div>
     </section>
     <!-- Lightbox Modal -->
@@ -1635,7 +1635,7 @@
     const response=await fetch('/api/gallery',{cache:'no-store'});
     if(!response.ok) return;
     const photos=await response.json();
-    if(!Array.isArray(photos)||!photos.length)return;
+    if(!Array.isArray(photos)||!photos.some(p=>p.featured))return;
     const wrap=document.getElementById('wedding-featured');
     wrap.replaceChildren();
     photos.filter(p=>p.featured).slice(0,3).forEach((photo)=>{
