@@ -133,6 +133,10 @@
 @media(prefers-reduced-motion:reduce){.memory-photo img{transition:none}}
 </style>
 <script src="/host-dialog.js"></script>
+<style>.wm-viewer{border:0;margin:0;padding:0;position:fixed;inset:0;width:100%;height:100%;height:100dvh;max-width:none;max-height:none;background:rgba(10,19,14,.96);color:#fff;overflow:hidden;backdrop-filter:blur(16px)}.wm-viewer::backdrop{background:#101810b0}.wm-viewer[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto;animation:weddingViewerAppear .2s ease}.wm-viewer button{font:inherit;color:inherit;cursor:pointer;border:1px solid #ffffff35;background:#ffffff12;border-radius:50%;width:46px;height:46px;display:grid;place-items:center;flex-shrink:0}.wm-viewer button:hover,.wm-viewer button:focus-visible{background:#ffffff30;outline:2px solid #d9c18a;outline-offset:2px}.wm-viewer button:disabled{opacity:.35;cursor:default}.wm-viewer svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.wm-viewer-top{display:flex;align-items:center;justify-content:space-between;padding: max(12px,env(safe-area-inset-top)) 24px 10px;gap:12px}.wm-viewer-brand{font:24px 'Cormorant Garamond',serif;color:#e5d1a4}.wm-viewer-tools{display:flex;align-items:center;gap:10px}.wm-viewer-count{font-size:13px;font-variant-numeric:tabular-nums;color:#e5d1a4}.wm-viewer-stage{min-height:0;display:grid;grid-template-columns:56px minmax(0,1fr) 56px;align-items:center;gap:14px;padding:8px 24px;touch-action:pan-y}.wm-viewer-frame{height:100%;min-height:0;min-width:0;display:grid;place-items:center;position:relative}.wm-viewer-frame img{display:block;width:100%;height:100%;min-height:0;object-fit:contain;user-select:none;-webkit-user-drag:none;animation:weddingViewerAppear .25s ease}.wm-viewer-message{position:absolute;background:#152219;padding:12px;border-radius:8px;text-align:center}.wm-viewer-bottom{padding:10px 20px max(14px,env(safe-area-inset-bottom));min-width:0}.wm-viewer-strip{display:flex;gap:8px;overflow-x:auto;padding:5px 4px;scrollbar-width:thin;scrollbar-color:#8b927e transparent;max-width:900px;margin:auto}.wm-viewer .wm-thumb{width:66px;height:54px;border-radius:8px;padding:2px;overflow:hidden;opacity:.55}.wm-viewer .wm-thumb[aria-current=true]{border:2px solid #d9c18a;opacity:1}.wm-thumb img{width:100%;height:100%;object-fit:cover;border-radius:4px}.wm-viewer-hint{text-align:center;color:#c4c9bf;font-size:11px;margin:8px 0 0}.memory-photo:focus-visible{outline:3px solid #aa823c;outline-offset:3px}@keyframes weddingViewerAppear{from{opacity:.2}to{opacity:1}}@media(max-width:650px){.wm-viewer-top{padding-left:12px;padding-right:12px}.wm-viewer-brand{font-size:20px}.wm-viewer-stage{grid-template-columns:1fr;position:relative;padding:4px 0}.wm-viewer-stage>button{position:absolute;z-index:2;background:#101810a8;width:40px;height:40px}.wm-viewer-prev{left:8px}.wm-viewer-next{right:8px}.wm-viewer-bottom{padding-left:8px;padding-right:8px}.wm-viewer .wm-thumb{width:54px;height:48px}}@media(prefers-reduced-motion:reduce){.wm-viewer[open],.wm-viewer-frame img{animation:none}}
+
+button.memory-photo{width:100%;border:0;padding:0;cursor:pointer;background:transparent} .wm-viewer [hidden]{display:none!important}
+</style>
 </head>
 <body class="bg-ivory text-gray-800 font-sans antialiased selection:bg-champagne-300 selection:text-gray-900">
 
@@ -1653,24 +1657,25 @@
       </div>
     </div>
 
+<dialog id="wedding-lightbox" class="wm-viewer" aria-label="Wedding photo slideshow"><div class="wm-viewer-top"><span class="wm-viewer-brand">Richard &amp; Kim</span><div class="wm-viewer-tools"><span id="wedding-viewer-count" class="wm-viewer-count" aria-live="polite"></span><button id="wedding-viewer-play" aria-label="Play slideshow">▶</button><button id="wedding-close" aria-label="Close slideshow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div></div><div class="wm-viewer-stage" id="wedding-viewer-stage"><button id="wedding-viewer-prev" class="wm-viewer-prev" aria-label="Previous photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button><div class="wm-viewer-frame" id="wedding-viewer-frame"><img id="wedding-large" alt="" draggable="false"><span id="wedding-viewer-message" class="wm-viewer-message" hidden></span></div><button id="wedding-viewer-next" class="wm-viewer-next" aria-label="Next photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button></div><div class="wm-viewer-bottom"><div id="wedding-viewer-strip" class="wm-viewer-strip" aria-label="Photo thumbnails"></div><p class="wm-viewer-hint">Swipe or use the arrow keys to explore</p></div></dialog>
 <script>
-(async function loadFeaturedWeddingMemories(){
-  try{
-    const response=await fetch('/api/gallery',{cache:'no-store'});
-    if(!response.ok) return;
-    const photos=await response.json();
-    if(!Array.isArray(photos)||!photos.some(p=>p.featured))return;
-    const wrap=document.getElementById('wedding-featured');
-    wrap.replaceChildren();
-    photos.filter(p=>p.featured).slice(0,3).forEach((photo)=>{
-      if(!photo||typeof photo.url!=='string'||!photo.url.startsWith('/api/gallery/photo/'))return;
-      const link=document.createElement('a');link.href='/gallery.html';link.className='memory-photo';
-      const img=document.createElement('img');img.src=photo.url;img.alt=String(photo.alt||photo.title||'Wedding memory');img.loading='lazy';
-      link.append(img);wrap.append(link);
-    });
-    if(wrap.children.length)document.getElementById('wedding-gallery-status').textContent='A little glimpse into our forever. Explore all our favorite moments.';
-  }catch(e){/* keep the coming-soon placeholders */}
-})();
+(async function loadFeaturedWeddingMemories(){try{const res=await fetch('/api/gallery',{cache:'no-store'});if(!res.ok)return;const data=await res.json();if(!Array.isArray(data))return;const photos=data.filter(p=>p&&typeof p.url==='string'&&p.url.startsWith('/api/gallery/photo/'));
+const $=id=>document.getElementById(id),modal=$('wedding-lightbox'),large=$('wedding-large'),strip=$('wedding-viewer-strip'),play=$('wedding-viewer-play'),msg=$('wedding-viewer-message');
+let current=0,lastFocus=null,timer=null,oldOverflow='',touch=null;const thumbs=[],preloads=new Map();
+function stop(){clearInterval(timer);timer=null;play.textContent='▶';play.setAttribute('aria-label','Play slideshow')}
+function preload(i){if(i<0||i>=photos.length||preloads.has(i))return;const img=new Image();img.src=photos[i].url;preloads.set(i,img);while(preloads.size>6)preloads.delete(preloads.keys().next().value)}
+function show(i){if(!photos.length)return;current=(i+photos.length)%photos.length;const p=photos[current];msg.hidden=true;large.alt=String(p.alt||'Wedding memory '+(current+1));large.src=p.url; $('wedding-viewer-count').textContent=`${current+1} / ${photos.length}`;thumbs.forEach((t,j)=>{t.setAttribute('aria-current',String(j===current));if(Math.abs(j-current)<=4&&!t.firstChild.getAttribute('src'))t.firstChild.src=photos[j].url});const t=thumbs[current];strip.scrollLeft=t.offsetLeft-strip.offsetLeft-strip.clientWidth/2+t.offsetWidth/2;preload(current-1);preload(current+1)}
+function open(i,button){lastFocus=button;oldOverflow=document.body.style.overflow;document.body.style.overflow='hidden';modal.showModal();show(i);$('wedding-close').focus()}
+function close(){if(modal.open)modal.close()}
+modal.addEventListener('close',()=>{stop();document.body.style.overflow=oldOverflow;large.removeAttribute('src');lastFocus?.focus({preventScroll:true})});modal.addEventListener('cancel',stop);
+large.addEventListener('error',()=>{if(modal.open){msg.textContent='Photo could not load. Try another photo.';msg.hidden=false}});large.addEventListener('load',()=>msg.hidden=true);
+$('wedding-close').onclick=close;$('wedding-viewer-prev').onclick=()=>{stop();show(current-1)};$('wedding-viewer-next').onclick=()=>{stop();show(current+1)};play.onclick=()=>{if(timer){stop();return}play.textContent='Ⅱ';play.setAttribute('aria-label','Pause slideshow');timer=setInterval(()=>show(current+1),4000)};
+modal.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();stop();show(current+(e.key==='ArrowLeft'?-1:1))}});
+const stage=$('wedding-viewer-stage');stage.addEventListener('touchstart',e=>{if(e.touches.length===1&&!e.target.closest('button'))touch=[e.touches[0].clientX,e.touches[0].clientY];else touch=null},{passive:true});stage.addEventListener('touchend',e=>{if(!touch)return;const t=e.changedTouches[0],dx=t.clientX-touch[0],dy=t.clientY-touch[1];touch=null;if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.4){stop();show(current+(dx<0?1:-1))}},{passive:true});stage.addEventListener('touchcancel',()=>touch=null);stage.addEventListener('click',e=>{if(e.target===stage||e.target===$('wedding-viewer-frame'))close()});
+photos.forEach((p,i)=>{const thumb=document.createElement('button');thumb.className='wm-thumb';thumb.setAttribute('aria-label','View photo '+(i+1));const ti=document.createElement('img');ti.alt='';ti.loading='lazy';thumb.append(ti);thumb.onclick=()=>{stop();show(i)};strip.append(thumb);thumbs.push(thumb)});
+const wrap=$('wedding-featured');const featured=photos.map((p,i)=>({p,i})).filter(x=>x.p.featured).slice(0,3);if(featured.length){wrap.replaceChildren();featured.forEach(({p,i})=>{const button=document.createElement('button');button.type='button';button.className='memory-photo';button.setAttribute('aria-label','View featured wedding photo '+(i+1));const img=document.createElement('img');img.src=p.url;img.alt=String(p.alt||'Wedding memory');img.loading='lazy';button.append(img);button.onclick=()=>open(i,button);wrap.append(button)});$('wedding-gallery-status').textContent='A little glimpse into our forever. Explore all our favorite moments.';}for(const id of ['wedding-viewer-prev','wedding-viewer-next','wedding-viewer-play'])$(id).disabled=photos.length<2;
+
+}catch(e){console.error('Wedding memories unavailable',e)}})();
 </script>
 <script>
 // Return directly to the Host Portal from the private Gallery Manager.
