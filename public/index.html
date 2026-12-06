@@ -1696,6 +1696,7 @@ window.addEventListener('load', async () => {
  <div class="text-champagne-600 text-2xl" aria-hidden="true">♡</div>
  <h2 id="memory-share-title" class="font-serif text-3xl mt-2">Share Our Memories</h2>
  <p class="text-sm text-gray-600 mt-2 mb-5">Share a little piece of our forever with your loved ones.</p>
+ <p class="text-xs text-gray-600 mb-3">For Messenger, choose Messenger in your device’s sharing menu, then select a chat and send.</p>
  <div class="grid grid-cols-2 gap-3">
  <a id="memory-facebook" class="share-choice" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-facebook" aria-hidden="true"></i> Facebook</a>
  <a id="memory-whatsapp" class="share-choice" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i> WhatsApp</a>
@@ -1718,7 +1719,15 @@ window.addEventListener('load', async () => {
  dialog.addEventListener('close',()=>opener.focus({preventScroll:true}));
  async function copy(){try{await navigator.clipboard.writeText(url);return true}catch(e){const field=$('memory-share-url');field.focus();field.select();try{return document.execCommand('copy')}catch(e){return false}}}
  $('memory-copy').onclick=async()=>{status.textContent=await copy()?'Link copied! Ready to share.':'Select and copy the link above.'};
- $('memory-messenger').onclick=async()=>{status.textContent=await copy()?'Link copied. Open Messenger and paste it into your chat.':'Copy the link above and paste it into Messenger.'};
+ $('memory-messenger').onclick=async()=>{
+   if(typeof navigator.share==='function'){
+     try{await navigator.share({url});status.textContent='';return;}
+     catch(e){if(e.name==='AbortError'){status.textContent='';return;}}
+   }
+   status.textContent='Direct Messenger sharing is unavailable in this browser. Use Copy link and open Messenger.';
+   const link=document.createElement('a');link.href='https://www.messenger.com/';link.target='_blank';link.rel='noopener noreferrer';link.textContent=' Open Messenger';link.style.textDecoration='underline';status.appendChild(link);
+ };
+ $('memory-messenger').setAttribute('aria-label','Share via Messenger using your device sharing menu');
  if(navigator.share){const native=$('memory-native');native.hidden=false;native.style.display='flex';native.onclick=async()=>{try{await navigator.share({title,text,url});status.textContent=''}catch(e){if(e.name!=='AbortError')status.textContent='Sharing unavailable. Try Copy link instead.'}}}
 })();
 </script>
