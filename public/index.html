@@ -4,6 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Richard & Kim - Our Wedding</title>
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Richard &amp; Kim | Our Wedding Memories">
+    <meta property="og:description" content="Celebrate our forever and explore the beautiful moments from our wedding day.">
+    <meta property="og:image" content="https://rkpetritz.com/hero-photo.jpeg">
+    <meta property="og:url" content="https://rkpetritz.com/#memories">
+    <meta name="twitter:card" content="summary_large_image">
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -423,7 +429,8 @@ button.memory-photo{width:100%;border:0;padding:0;cursor:pointer;background:tran
     </section>
 
     <!-- Wedding memories: preview cards are populated from /gallery/photos.json -->
-    <section id="gallery" class="py-24 px-5 sm:px-8 bg-gradient-to-b from-ivory via-sage-50 to-ivory fade-in-section">
+    <section id="gallery" style="scroll-margin-top: 90px; position:relative" class="py-24 px-5 sm:px-8 bg-gradient-to-b from-ivory via-sage-50 to-ivory fade-in-section">
+      <span id="memories" aria-hidden="true" style="position:absolute;top:0;scroll-margin-top:90px"></span>
       <div class="max-w-6xl mx-auto text-center">
         <span class="text-champagne-600 text-xs tracking-[.32em] uppercase font-semibold">A love worth remembering</span>
         <h2 class="font-serif text-5xl sm:text-6xl text-sage-900 mt-4">Our Wedding Memories</h2>
@@ -435,7 +442,7 @@ button.memory-photo{width:100%;border:0;padding:0;cursor:pointer;background:tran
           <div class="memory-placeholder"><span class="memory-symbol">✧</span><span>Forever Begins Here</span><small>Coming soon</small></div>
         </div>
         <p id="wedding-gallery-status" class="text-sage-700 italic font-serif text-xl sm:text-2xl mt-9">Our wedding day lives on through your beautiful memories. 🤍</p>
-        <a href="/gallery.html" class="inline-flex items-center gap-3 mt-7 rounded-full border border-sage-700 bg-sage-800 hover:bg-sage-900 text-white px-8 py-3 text-xs tracking-[.18em] uppercase transition-colors">View All Memories <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a> <a href="/share-photos.html" class="inline-flex items-center gap-3 mt-7 rounded-full border border-sage-700 text-sage-800 px-8 py-3 text-xs tracking-[.18em] uppercase"><i class="fa-solid fa-camera"></i> Share Your Photos</a><p class="mt-5 text-sm text-gray-600">Captured a special moment at our wedding? Share it with us!</p>
+        <a href="/gallery.html" class="inline-flex items-center gap-3 mt-7 rounded-full border border-sage-700 bg-sage-800 hover:bg-sage-900 text-white px-8 py-3 text-xs tracking-[.18em] uppercase transition-colors">View All Memories <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a> <a href="/share-photos.html" class="inline-flex items-center gap-3 mt-7 rounded-full border border-sage-700 text-sage-800 px-8 py-3 text-xs tracking-[.18em] uppercase"><i class="fa-solid fa-camera"></i> Share Your Photos</a> <button type="button" id="memory-share-open" class="inline-flex items-center gap-3 mt-7 rounded-full border border-champagne-500 text-sage-800 hover:bg-champagne-200 px-8 py-3 text-xs tracking-[.18em] uppercase transition-colors" aria-haspopup="dialog"><i class="fa-solid fa-share-nodes" aria-hidden="true"></i> Share Our Memories</button><p class="mt-5 text-sm text-gray-600">Captured a special moment at our wedding? Share it with us!</p>
       </div>
     </section>
     <!-- Lightbox Modal -->
@@ -1677,5 +1684,44 @@ window.addEventListener('load', async () => {
   history.replaceState(null, '', window.location.pathname + window.location.search);
 });
 </script>
+
+<style>
+#memory-share-dialog{width:min(92vw,440px);max-height:90dvh;overflow:auto;border:1px solid #d8b98a;border-radius:24px;padding:26px;background:#fcfbf7;color:#1b2a1b;box-shadow:0 24px 80px #0005;margin:auto;text-align:center}
+#memory-share-dialog::backdrop{background:#142219b8;backdrop-filter:blur(5px)}
+#memory-share-dialog .share-choice{display:flex;align-items:center;justify-content:center;gap:10px;padding:13px 8px;border:1px solid #c5d7c5;border-radius:14px;font-size:13px;background:white;color:#3f563f;text-decoration:none;cursor:pointer}
+#memory-share-dialog .share-choice:hover{background:#e3ebd0} #memory-share-dialog :focus-visible{outline:2px solid #aa823c;outline-offset:3px}
+</style>
+<dialog id="memory-share-dialog" aria-labelledby="memory-share-title">
+ <button type="button" id="memory-share-close" aria-label="Close sharing" style="position:absolute;right:16px;top:12px;font-size:24px">&times;</button>
+ <div class="text-champagne-600 text-2xl" aria-hidden="true">♡</div>
+ <h2 id="memory-share-title" class="font-serif text-3xl mt-2">Share Our Memories</h2>
+ <p class="text-sm text-gray-600 mt-2 mb-5">Share a little piece of our forever with your loved ones.</p>
+ <div class="grid grid-cols-2 gap-3">
+ <a id="memory-facebook" class="share-choice" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-facebook" aria-hidden="true"></i> Facebook</a>
+ <a id="memory-whatsapp" class="share-choice" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i> WhatsApp</a>
+ <button type="button" id="memory-messenger" class="share-choice"><i class="fa-brands fa-facebook-messenger" aria-hidden="true"></i> Messenger</button>
+ <button type="button" id="memory-native" class="share-choice" hidden style="display:none"><i class="fa-solid fa-share-nodes" aria-hidden="true"></i> More apps</button>
+ <button type="button" id="memory-copy" class="share-choice"><i class="fa-solid fa-link" aria-hidden="true"></i> Copy link</button>
+ </div>
+ <input id="memory-share-url" readonly aria-label="Wedding memories link" class="mt-5 w-full rounded-lg border border-sage-200 p-3 text-xs bg-white" value="https://rkpetritz.com/#memories">
+ <p id="memory-share-status" role="status" class="text-xs text-sage-700 mt-3 min-h-[1.5rem]"></p>
+</dialog>
+<script>
+(()=>{
+ const $=id=>document.getElementById(id), url='https://rkpetritz.com/#memories', title='Richard & Kim | Our Wedding Memories', text='Explore our wedding memories!';
+ const dialog=$('memory-share-dialog'), opener=$('memory-share-open'), status=$('memory-share-status');
+ $('memory-facebook').href='https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(url);
+ $('memory-whatsapp').href='https://wa.me/?text='+encodeURIComponent(text+' '+url);
+ opener.addEventListener('click',()=>{status.textContent='';dialog.showModal()});
+ $('memory-share-close').onclick=()=>dialog.close();
+ dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()}});
+ dialog.addEventListener('close',()=>opener.focus({preventScroll:true}));
+ async function copy(){try{await navigator.clipboard.writeText(url);return true}catch(e){const field=$('memory-share-url');field.focus();field.select();try{return document.execCommand('copy')}catch(e){return false}}}
+ $('memory-copy').onclick=async()=>{status.textContent=await copy()?'Link copied! Ready to share.':'Select and copy the link above.'};
+ $('memory-messenger').onclick=async()=>{status.textContent=await copy()?'Link copied. Open Messenger and paste it into your chat.':'Copy the link above and paste it into Messenger.'};
+ if(navigator.share){const native=$('memory-native');native.hidden=false;native.style.display='flex';native.onclick=async()=>{try{await navigator.share({title,text,url});status.textContent=''}catch(e){if(e.name!=='AbortError')status.textContent='Sharing unavailable. Try Copy link instead.'}}}
+})();
+</script>
+
 </body>
 </html>
