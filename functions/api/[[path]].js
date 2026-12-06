@@ -138,6 +138,14 @@ export async function onRequest({request,env,params}){
   if(path==='/admin/gallery'&&method==='GET'){
    const rows=await env.DB.prepare('SELECT id,caption AS title,is_featured AS featured,status,submitter,created_at FROM gallery_photos ORDER BY created_at DESC').all();return json(rows.results.map(p=>({...p,featured:!!p.featured,url:'/api/gallery/photo/'+p.id})));
   }
+  if(path==='/admin/gallery/bulk-selected'&&method==='POST'){
+   const d=await body(request);if(!['approve','reject','delete'].includes(d.action)||!Array.isArray(d.ids)||!d.ids.length||d.ids.length>80||d.ids.some(id=>typeof id!=='string'||!/^[0-9a-f-]{36}$/.test(id)))return json({error:'Invalid selection'},400);
+   const ids=[...new Set(d.ids)], marks=ids.map(()=>'?').join(',');
+   if(d.action==='delete'){
+    let changed=0;for(const id of ids){const result=await env.DB.prepare("DELETE FROM gallery_photos WHERE id=? AND status='pending'").bind(id).run();if(result.meta.changes){changed++;await env.GALLERY_BUCKET.delete('gallery/'+id);}}return json({ok:true,changed});
+   }
+   const result=await env.DB.prepare("UPDATE gallery_photos SET status=?,is_featured=0 WHERE status='pending' AND id IN ("+marks+")").bind(d.action==='approve'?'approved':'rejected',...ids).run();return json({ok:true,changed:result.meta.changes});
+  }
   if(path==='/admin/gallery/moderate'&&method==='POST'){
    const d=await body(request);if(typeof d.id!=='string'||!['approved','pending','rejected'].includes(d.status))return json({error:'Invalid selection'},400);
    await env.DB.prepare("UPDATE gallery_photos SET status=?,is_featured=CASE WHEN ?='approved' THEN is_featured ELSE 0 END WHERE id=?").bind(d.status,d.status,d.id).run();return json({ok:true});
