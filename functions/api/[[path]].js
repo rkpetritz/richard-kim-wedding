@@ -70,10 +70,10 @@ export async function onRequest({request,env,params}){
    let name='Richard & Kim';
    if(guest){
     if(!env.RSVP_GUEST_PASSCODE)return json({error:'Guest uploads not configured'},503);
-    const key=await hex('photo:'+ (request.headers.get('CF-Connecting-IP')||'unknown')+env.SESSION_SECRET),now=Date.now();
+    const key=await hex('photo-v2:'+ (request.headers.get('CF-Connecting-IP')||'unknown')+env.SESSION_SECRET),now=Date.now();
     await env.DB.prepare('INSERT INTO login_attempts(ip_hash,count,reset_at) VALUES(?,1,?) ON CONFLICT(ip_hash) DO UPDATE SET count=CASE WHEN reset_at<=? THEN 1 ELSE count+1 END,reset_at=CASE WHEN reset_at<=? THEN excluded.reset_at ELSE reset_at END').bind(key,now+3600000,now,now).run();
     const rate=await env.DB.prepare('SELECT count FROM login_attempts WHERE ip_hash=?').bind(key).first();
-    if(rate.count>60)return json({error:'Upload limit reached; try again in an hour'},429);
+    if(rate.count>300)return json({error:'Upload limit reached; try again in an hour'},429);
     if(!safeEqual(request.headers.get('X-Guest-Code'),env.RSVP_GUEST_PASSCODE))return json({error:'Incorrect guest passcode'},403);
     try{name=limit(decodeURIComponent(request.headers.get('X-Guest-Name')||''),120)}catch{return json({error:'Invalid name'},400)}
     if(!name)return json({error:'Name required'},400);
