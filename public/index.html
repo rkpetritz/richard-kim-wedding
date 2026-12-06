@@ -132,6 +132,7 @@
 .memory-placeholder:before,.memory-placeholder:after{content:'✦';position:absolute;font-size:2.5rem;color:#c5a05955;top:20px;left:22px}.memory-placeholder:after{top:auto;left:auto;bottom:18px;right:22px}.memory-symbol{font-size:3.2rem;color:#aa823c}.memory-placeholder small{font:500 .65rem Montserrat,sans-serif;letter-spacing:.22em;text-transform:uppercase;color:#688568}.memory-photo{display:block;position:relative;height:300px;overflow:hidden;border-radius:22px;box-shadow:0 14px 36px #1b2a1b22}.memory-photo img{width:100%;height:100%;object-fit:cover;transition:transform .6s}.memory-photo:hover img{transform:scale(1.06)}.memory-photo span{position:absolute;bottom:0;left:0;right:0;padding:30px 14px 18px;background:linear-gradient(transparent,#152315c9);color:white;font:1.65rem 'Cormorant Garamond',Georgia,serif}
 @media(prefers-reduced-motion:reduce){.memory-photo img{transition:none}}
 </style>
+<script src="/host-dialog.js"></script>
 </head>
 <body class="bg-ivory text-gray-800 font-sans antialiased selection:bg-champagne-300 selection:text-gray-900">
 
@@ -1565,7 +1566,7 @@
           }catch(e){error.textContent=e.message;error.classList.remove('hidden')}
           finally{btn.disabled=false}
         }
-        async function approveGuestbook(id){try{await api('admin/approve',{method:'POST',body:JSON.stringify({id})});await loadHostDashboardData();await refreshGuestbook()}catch(e){alert(e.message)}}
+        async function approveGuestbook(id){if(!await hostConfirm('Publish this guestbook note?',{title:'Approve Guestbook Note?',label:'Approve'}))return;try{await api('admin/approve',{method:'POST',body:JSON.stringify({id})});await loadHostDashboardData();await refreshGuestbook()}catch(e){hostNotice(e.message)}}
         let photoHistory=[], photoBusy=false, photoHistoryReady=false;
         const photoAddress=r=>String(r.email||'').trim().toLowerCase();
         const photoLatest=r=>photoHistory.find(h=>h.email===photoAddress(r));
@@ -1576,28 +1577,28 @@
         }
         async function sendPhotoInvitation(button){
           const r=secureRsvps.find(x=>String(x.id)===button.closest('tr').dataset.rsvpId);if(!r||photoBusy||!photoHistoryReady)return;
-          const resend=photoLatest(r)?.status==='accepted';if(!confirm((resend?'Resend':'Send')+' photo invitation to '+r.email+'?'))return;
-          photoBusy=true;button.disabled=true;const status=button.parentElement.querySelector('.photo-invite-status');status.textContent='Sending…';
-          try{const result=await api('admin/photo-invitation',{method:'POST',body:JSON.stringify({id:r.id,resend})});if(!result.emailId)throw Error('No email ID');status.textContent='Accepted';}catch(e){status.textContent=e.message;alert(e.message)}finally{photoBusy=false;await refreshPhotoHistory();filterRSVPTable()}
+          const resend=photoLatest(r)?.status==='accepted';if(!await hostConfirm(r.name+' — '+r.email,{title:resend?'Resend Photo Invitation?':'Send Photo Invitation?',label:resend?'Resend Invitation':'Send Invitation',details:'Direct upload link\nGuest passcode\nWedding QR code'}))return;
+          if(photoBusy)return;photoBusy=true;button.disabled=true;const status=button.parentElement.querySelector('.photo-invite-status');status.textContent='Sending…';
+          try{const result=await api('admin/photo-invitation',{method:'POST',body:JSON.stringify({id:r.id,resend})});if(!result.emailId)throw Error('No email ID');status.textContent='Accepted';}catch(e){status.textContent=e.message;hostNotice(e.message)}finally{photoBusy=false;await refreshPhotoHistory();filterRSVPTable()}
         }
         async function sendAllPhotoInvitations(){
-          if(photoBusy||!photoHistoryReady)return;const targets=photoEligible().filter(r=>!['accepted','sending'].includes(photoLatest(r)?.status));if(!targets.length){alert('No eligible unsent invitations.');return}if(!confirm('Send photo invitations to '+targets.length+' unique email addresses? Previously sent invitations before this update are not recorded.'))return;
-          photoBusy=true;const btn=document.getElementById('photo-bulk'),status=document.getElementById('photo-bulk-status');btn.disabled=true;let ok=0,failed=0;
+          if(photoBusy||!photoHistoryReady)return;const targets=photoEligible().filter(r=>!['accepted','sending'].includes(photoLatest(r)?.status));if(!targets.length){hostNotice('No eligible unsent invitations.');return}if(!await hostConfirm('Send to '+targets.length+' unique email addresses? Invitations sent before history was enabled are not recorded.',{title:'Send Photo Invitations?',label:'Send to All',details:'Previously recorded accepted invitations are skipped.'}))return;
+          if(photoBusy)return;photoBusy=true;const btn=document.getElementById('photo-bulk'),status=document.getElementById('photo-bulk-status');btn.disabled=true;let ok=0,failed=0;
           try{for(const r of targets){try{const result=await api('admin/photo-invitation',{method:'POST',body:JSON.stringify({id:r.id})});if(!result.emailId)throw Error('No email ID');ok++}catch(e){failed++}status.textContent=`Processed ${ok+failed}/${targets.length} · Accepted ${ok} · Not confirmed ${failed}`;await new Promise(resolve=>setTimeout(resolve,650))}}finally{photoBusy=false;await refreshPhotoHistory();filterRSVPTable()}
         }
         async function sendWeddingReminder(button){
           const id=button.closest('tr').dataset.rsvpId;
           const r=secureRsvps.find(x=>String(x.id)===id);
           if(!r||r.attendance!=='accept')return;
-          if(!confirm('Send wedding reminder to '+r.name+' at '+r.email+'?'))return;
+          if(!await hostConfirm(r.name+' — '+r.email,{title:'Send Wedding Reminder?',label:'Send Reminder'}))return;
           const status=button.parentElement.querySelector('.reminder-status');
           button.disabled=true;status.textContent='Sending…';
           try{await api('admin/reminder',{method:'POST',body:JSON.stringify({id})});status.textContent='Accepted by email service';button.textContent='Send again';}
           catch(e){status.textContent='Not confirmed: '+e.message;}
           finally{button.disabled=false;}
         }
-        async function deleteRSVP(id){if(!confirm('Delete this RSVP permanently?'))return;try{await api('admin/delete',{method:'POST',body:JSON.stringify({table:'rsvps',id})});await loadHostDashboardData()}catch(e){alert(e.message)}}
-        async function deleteGuestbookNote(id){if(!confirm('Delete this guestbook note permanently?'))return;try{await api('admin/delete',{method:'POST',body:JSON.stringify({table:'guestbook',id})});await loadHostDashboardData();await refreshGuestbook()}catch(e){alert(e.message)}}
+        async function deleteRSVP(id){if(!await hostConfirm('Delete this RSVP permanently?',{title:'Delete record?',label:'Delete',danger:true}))return;try{await api('admin/delete',{method:'POST',body:JSON.stringify({table:'rsvps',id})});await loadHostDashboardData()}catch(e){hostNotice(e.message)}}
+        async function deleteGuestbookNote(id){if(!await hostConfirm('Delete this guestbook note permanently?',{title:'Delete record?',label:'Delete',danger:true}))return;try{await api('admin/delete',{method:'POST',body:JSON.stringify({table:'guestbook',id})});await loadHostDashboardData();await refreshGuestbook()}catch(e){hostNotice(e.message)}}
         async function refreshGuestbook(){try{publicGuestbook=await api('guestbook');renderGuestbook()}catch(e){console.error(e)}}
         window.onload=async()=>{await Promise.all([refreshPayments(),refreshGuestbook()])};
 
@@ -1665,8 +1666,7 @@
       if(!photo||typeof photo.url!=='string'||!photo.url.startsWith('/api/gallery/photo/'))return;
       const link=document.createElement('a');link.href='/gallery.html';link.className='memory-photo';
       const img=document.createElement('img');img.src=photo.url;img.alt=String(photo.alt||photo.title||'Wedding memory');img.loading='lazy';
-      const caption=document.createElement('span');caption.textContent=String(photo.title||'Our memories');
-      link.append(img,caption);wrap.append(link);
+      link.append(img);wrap.append(link);
     });
     if(wrap.children.length)document.getElementById('wedding-gallery-status').textContent='A little glimpse into our forever. Explore all our favorite moments.';
   }catch(e){/* keep the coming-soon placeholders */}
