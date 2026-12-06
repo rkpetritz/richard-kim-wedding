@@ -190,40 +190,44 @@ button.memory-photo{width:100%;border:0;padding:0;cursor:pointer;background:tran
     <!-- Hero Section -->
     <header class="hero-bg min-h-screen flex flex-col justify-between items-center text-center text-white relative px-4 pt-24 pb-12">
         <div class="my-auto max-w-4xl px-4">
-            <p class="text-champagne-300 uppercase tracking-widest text-sm md:text-base mb-4 font-light">We are getting married</p>
+            <p class="text-champagne-300 uppercase tracking-widest text-sm md:text-base mb-4 font-light">We said I do</p>
             <h1 class="font-serif text-5xl md:text-8xl lg:text-9xl tracking-tight mb-2 font-normal">
                 Richard <span class="font-script text-champagne-300 lowercase text-6xl md:text-9xl">&amp;</span> Kim
             </h1>
-            <p class="text-lg md:text-2xl font-light tracking-wide text-gray-200 mt-4 mb-8">
-                December 4, 2026 • 11:30 AM • Vancouver City hall, British Columbia
+            <p class="font-serif italic text-lg text-champagne-300 mt-2">And so our forever begins...</p>
+            <p class="text-lg md:text-2xl font-light tracking-wide text-gray-200 mt-4 mb-6">
+                Married December 4, 2026 • Vancouver City Hall, British Columbia
             </p>
 
-            <!-- Countdown Timer -->
+            <!-- Marriage Count-Up Timer -->
             <div class="glass-dark rounded-2xl p-6 md:p-8 max-w-2xl mx-auto shadow-2xl border border-champagne-400/30">
-                <div class="grid grid-cols-4 gap-2 md:gap-6 text-center">
-                    <div class="p-2">
-                        <span id="days" class="font-serif text-3xl md:text-5xl font-semibold text-champagne-300 block">00</span>
+                <div class="mb-4 text-champagne-300 uppercase tracking-widest text-xs md:text-sm"><i class="fa-solid fa-heart mr-2" aria-hidden="true"></i>Happily married for</div>
+                <div role="timer" aria-live="off" aria-label="Time since our wedding" class="grid grid-cols-4 gap-1 md:gap-6 text-center" style="font-variant-numeric:tabular-nums">
+                    <div class="min-w-0 p-1 md:p-2">
+                        <span id="days" class="font-serif text-2xl sm:text-3xl md:text-5xl font-semibold text-champagne-300 block">00</span>
                         <span class="text-[10px] md:text-xs uppercase tracking-widest text-gray-300">Days</span>
                     </div>
-                    <div class="p-2 border-l border-champagne-400/20">
-                        <span id="hours" class="font-serif text-3xl md:text-5xl font-semibold text-champagne-300 block">00</span>
+                    <div class="min-w-0 p-1 md:p-2 border-l border-champagne-400/20">
+                        <span id="hours" class="font-serif text-2xl sm:text-3xl md:text-5xl font-semibold text-champagne-300 block">00</span>
                         <span class="text-[10px] md:text-xs uppercase tracking-widest text-gray-300">Hours</span>
                     </div>
-                    <div class="p-2 border-l border-champagne-400/20">
-                        <span id="minutes" class="font-serif text-3xl md:text-5xl font-semibold text-champagne-300 block">00</span>
-                        <span class="text-[10px] md:text-xs uppercase tracking-widest text-gray-300">Mins</span>
+                    <div class="min-w-0 p-1 md:p-2 border-l border-champagne-400/20">
+                        <span id="minutes" class="font-serif text-2xl sm:text-3xl md:text-5xl font-semibold text-champagne-300 block">00</span>
+                        <span class="text-[10px] md:text-xs uppercase tracking-widest text-gray-300">Minutes</span>
                     </div>
-                    <div class="p-2 border-l border-champagne-400/20">
-                        <span id="seconds" class="font-serif text-3xl md:text-5xl font-semibold text-champagne-300 block">00</span>
-                        <span class="text-[10px] md:text-xs uppercase tracking-widest text-gray-300">Secs</span>
+                    <div class="min-w-0 p-1 md:p-2 border-l border-champagne-400/20">
+                        <span id="seconds" class="font-serif text-2xl sm:text-3xl md:text-5xl font-semibold text-champagne-300 block">00</span>
+                        <span class="text-[10px] md:text-xs uppercase tracking-widest text-gray-300">Seconds</span>
                     </div>
                 </div>
+                <p class="mt-4 pt-3 border-t border-champagne-400/20 text-sm text-champagne-300 font-serif italic">Every second is another moment of forever.</p>
             </div>
 
-            <div class="mt-10">
-                <a href="#rsvp" class="inline-block bg-champagne-500 hover:bg-champagne-600 text-gray-900 font-medium px-8 py-3.5 rounded-full uppercase text-xs tracking-widest transition-all duration-300 shadow-lg hover:shadow-champagne-500/20 hover:-translate-y-0.5">
-                    RSVP Now
+            <div class="mt-8 flex flex-wrap justify-center gap-3">
+                <a href="#gallery" class="inline-block bg-champagne-500 hover:bg-champagne-600 text-gray-900 font-medium px-8 py-3.5 rounded-full uppercase text-xs tracking-widest transition-all duration-300 shadow-lg hover:shadow-champagne-500/20 hover:-translate-y-0.5">
+                    View Our Memories
                 </a>
+                <a href="/share-photos" class="inline-block border border-champagne-300 text-white hover:bg-white/10 px-8 py-3.5 rounded-full uppercase text-xs tracking-widest transition-all duration-300">Share Your Photos</a>
             </div>
         </div>
 
@@ -1008,34 +1012,19 @@ button.memory-photo{width:100%;border:0;padding:0;cursor:pointer;background:tran
         closeMenuBtn.addEventListener('click', closeDrawer);
         document.querySelectorAll('.mobile-nav-link').forEach(link => link.addEventListener('click', closeDrawer));
 
-        // Countdown Timer - Dec 4, 2026 at 11:30 AM
+        // Marriage count-up: wedding time in Vancouver (PST, UTC-8).
         const weddingDate = new Date('2026-12-04T11:30:00-08:00').getTime();
-
-        function updateCountdown() {
-            const now = new Date().getTime();
-            const difference = weddingDate - now;
-
-            if (difference > 0) {
-                const days = Math.floor(difference / (1000 * 60 * 60 * 24));
-                const hours = Math.floor((difference % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-                const minutes = Math.floor((difference % (1000 * 60 * 60)) / (1000 * 60));
-                const seconds = Math.floor((difference % (1000 * 60)) / 1000);
-
-                document.getElementById('days').innerText = String(days).padStart(2, '0');
-                document.getElementById('hours').innerText = String(hours).padStart(2, '0');
-                document.getElementById('minutes').innerText = String(minutes).padStart(2, '0');
-                document.getElementById('seconds').innerText = String(seconds).padStart(2, '0');
-            } else {
-                document.getElementById('days').innerText = "00";
-                document.getElementById('hours').innerText = "00";
-                document.getElementById('minutes').innerText = "00";
-                document.getElementById('seconds').innerText = "00";
+        function updateMarriageTimer() {
+            const elapsed = Math.max(0, Math.floor((Date.now() - weddingDate) / 1000));
+            const values = {days: Math.floor(elapsed / 86400), hours: Math.floor(elapsed / 3600) % 24, minutes: Math.floor(elapsed / 60) % 60, seconds: elapsed % 60};
+            for (const [id, value] of Object.entries(values)) {
+                document.getElementById(id).textContent = String(value).padStart(2, '0');
             }
         }
-        updateCountdown();
-        setInterval(updateCountdown, 1000);
+        updateMarriageTimer();
+        setInterval(updateMarriageTimer, 1000);
         document.addEventListener('visibilitychange', () => {
-            if (!document.hidden) updateCountdown();
+            if (!document.hidden) updateMarriageTimer();
         });
 
         // Lightbox
