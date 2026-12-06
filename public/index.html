@@ -57,39 +57,37 @@
             background: #c5a059;
             border-radius: 4px;
         }
-       /* Wedding hero background */
+       /* Wedding hero background: preserve the full portrait at every viewport. */
 .hero-bg {
-    background-image:
-        linear-gradient(
-            rgba(0, 0, 0, 0.35),
-            rgba(0, 0, 0, 0.45)
-        ),
-        url('/hero-photo.jpeg');
-
-    background-size: cover;
-    background-position: center 20%;
-    background-repeat: no-repeat;
-    background-attachment: scroll;
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background: #28382b;
+    min-height: 100vh;
+    min-height: 100svh;
 }
-
-/* Desktop screens */
-@media (min-width: 1024px) {
-    .hero-bg {
-        background-size: cover;
-        background-position: center 17%;
-        min-height: 650px;
-        max-height: 850px;
-    }
+.hero-bg::before, .hero-bg::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: -1;
 }
-
-/* Mobile screens */
+.hero-bg::before {
+    background: url('/hero-photo.jpeg') center 38% / cover no-repeat;
+    filter: blur(28px) brightness(.65);
+    transform: scale(1.08);
+}
+.hero-bg::after {
+    background: linear-gradient(rgba(0,0,0,.18), rgba(0,0,0,.36)),
+                url('/hero-photo.jpeg') center center / contain no-repeat;
+}
+.hero-bg > div { text-shadow: 0 2px 12px rgba(0,0,0,.65); }
+@media (min-width: 768px) {
+    .hero-bg { min-height: 760px; min-height: max(760px, 100svh); }
+}
 @media (max-width: 767px) {
-    .hero-bg {
-        background-size: cover;
-        background-position: center 20%;
-        min-height: 100svh;
-        max-height: none;
-    }
+    .hero-bg::before { filter: blur(20px) brightness(.65); }
 }
         .glass-card {
             background: rgba(252, 251, 247, 0.85);
