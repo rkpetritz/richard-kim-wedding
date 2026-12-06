@@ -1568,7 +1568,7 @@
           if(!r||r.attendance!=='accept'||!confirm('Send photo upload invitation and guest passcode to '+r.name+' at '+r.email+'?'))return;
           const status=button.parentElement.querySelector('.photo-invite-status');
           button.disabled=true;status.textContent='Sending…';
-          try{await api('admin/photo-invitation',{method:'POST',body:JSON.stringify({id:r.id})});status.textContent='Accepted by email service';button.textContent='Send Photo Invitation again';}catch(e){status.textContent='Not confirmed: '+e.message;}finally{button.disabled=false;}
+          try{const result=await api('admin/photo-invitation',{method:'POST',body:JSON.stringify({id:r.id})});if(!result?.emailId)throw new Error('No email ID returned. Check deployment and API response.');status.textContent='Accepted by Resend: '+result.emailId;button.textContent='Send Photo Invitation again';}catch(e){status.textContent='Not confirmed: '+e.message;}finally{button.disabled=false;}
         }
         async function sendWeddingReminder(button){
           const id=button.closest('tr').dataset.rsvpId;
