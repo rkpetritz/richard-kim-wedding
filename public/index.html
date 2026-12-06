@@ -115,12 +115,14 @@
         #host-rsvp-scroll { width:100%; max-width:100%; min-width:0; overflow-x:auto; scrollbar-color:#c5a059 #111827; scrollbar-width:auto; }
         #host-rsvp-scroll::-webkit-scrollbar { height:12px; }
         #host-rsvp-scroll::-webkit-scrollbar-track { background:#111827; }
-        #host-rsvp-table { min-width:1100px; table-layout:fixed; border-collapse:separate; border-spacing:0; }
+        #host-rsvp-table { min-width:1300px; table-layout:fixed; border-collapse:separate; border-spacing:0; }
         #host-rsvp-table th, #host-rsvp-table td { padding:10px 12px; vertical-align:middle; overflow-wrap:anywhere; }
-        #host-rsvp-table th:nth-child(1){width:18%} #host-rsvp-table th:nth-child(2){width:9%} #host-rsvp-table th:nth-child(3){width:7%} #host-rsvp-table th:nth-child(4){width:17%} #host-rsvp-table th:nth-child(5){width:16%} #host-rsvp-table th:nth-child(6){width:11%} #host-rsvp-table th:nth-child(7){width:9%} #host-rsvp-table th:nth-child(8){width:13%}
+        #host-rsvp-table th:nth-child(1){width:18%} #host-rsvp-table th:nth-child(2){width:9%} #host-rsvp-table th:nth-child(3){width:7%} #host-rsvp-table th:nth-child(4){width:17%} #host-rsvp-table th:nth-child(5){width:16%} #host-rsvp-table th:nth-child(6){width:11%} #host-rsvp-table th:nth-child(7){width:9%} #host-rsvp-table th:nth-child(8){width:210px}
         #host-rsvp-table th:last-child, #host-rsvp-table td:nth-child(8) { position:sticky; right:0; z-index:2; background:#111827; box-shadow:-5px 0 8px #0004; }
         #host-rsvp-table th:last-child { background:#030712; }
-        #host-rsvp-table td:nth-child(8) button { white-space:nowrap; }
+        #host-rsvp-table td:nth-child(8) button { white-space:normal; overflow-wrap:anywhere; }
+        #host-rsvp-table td:nth-child(8) button.block { width:100%; margin:0 0 6px; box-sizing:border-box; }
+        .photo-invite-status,.reminder-status { overflow-wrap:anywhere; margin-bottom:6px; }
         #host-rsvp-table td:nth-child(8) button:first-child { max-width:100%; padding:6px; }
         #host-rsvp-table td:nth-child(4) { line-height:1.45; }
         @media(max-width:480px){#host-rsvp-table th,#host-rsvp-table td{padding:8px;} #host-rsvp-table td:nth-child(8) button{margin-right:2px;} }
@@ -806,6 +808,7 @@
                     </select>
                 </div>
 
+                <div class="rounded-xl border border-gray-700 p-4 space-y-3"><div class="flex flex-wrap items-center justify-between gap-3"><div><h3 class="text-white font-semibold">Photo invitations</h3><p id="photo-counts" class="text-xs text-gray-400">Loading history…</p></div><button id="photo-bulk" onclick="sendAllPhotoInvitations()" class="rounded-lg bg-emerald-800 px-4 py-3 text-white text-sm">Send to All Confirmed Guests</button></div><p id="photo-bulk-status" role="status" class="text-sm text-gray-300"></p><details class="text-xs text-gray-400"><summary>Invitation history</summary><div id="photo-history-list" class="space-y-2 mt-2"></div></details></div>
                 <p class="text-xs text-gray-400">Scroll horizontally to see all details. Actions stay on the right.</p>
                 <div id="host-rsvp-scroll" tabindex="0" role="region" aria-label="RSVP responses, scroll horizontally for more columns" class="bg-gray-900 border border-gray-800 rounded-2xl shadow-xl">
                     <table id="host-rsvp-table" class="w-full text-left">
@@ -1250,7 +1253,7 @@
                     </td>
                     <td class="p-4 text-xs text-gray-400">${r.date}</td>
                     <td class="p-4 text-right">
-                        ${isAccept ? `<button type="button" onclick="sendPhotoInvitation(this)" class="block ml-auto mb-2 rounded-lg border border-emerald-600 px-3 py-2 text-xs font-semibold text-emerald-300 hover:bg-emerald-900 disabled:opacity-50">Send Photo Invitation</button><span class="photo-invite-status block text-xs text-gray-400" role="status"></span>` : ''}
+                        ${isAccept ? `<button type="button" onclick="sendPhotoInvitation(this)" class="block ml-auto mb-2 rounded-lg border border-emerald-600 px-3 py-2 text-xs font-semibold text-emerald-300 hover:bg-emerald-900 disabled:opacity-50"> ${photoLatest(r)?.status==='accepted'?'Resend photo invite':'Send photo invite'}</button><span class="photo-invite-status block text-xs text-gray-400" role="status">${escapeHtml(photoLatest(r)?.status||'Not recorded')}</span>` : ''}
                         ${isAccept ? `<button type="button" onclick="sendWeddingReminder(this)" class="block ml-auto mb-2 rounded-lg border border-emerald-600 px-3 py-2 text-xs font-semibold text-emerald-300 hover:bg-emerald-900 disabled:opacity-50"><i class="fa-solid fa-envelope mr-1"></i> Send Reminder</button><span class="reminder-status block text-xs text-gray-400" role="status"></span>` : ''}
                         <button type="button" onclick="viewRSVPDetails(this.closest('tr').dataset.rsvpId)" class="text-xs text-champagne-300 underline p-1 mr-2">View</button>
                         <button type="button" onclick="openHostEdit('rsvps',this.closest('tr').dataset.rsvpId)" class="text-xs text-champagne-300 hover:text-white p-1 mr-2" aria-label="Edit RSVP">Edit</button>
@@ -1511,7 +1514,7 @@
           document.getElementById('stat-total-declined').textContent=rsvps.filter(r=>r.attendance==='decline').length;
           document.getElementById('rsvp-count-badge').textContent=rsvps.length;
           document.getElementById('guestbook-count-badge').textContent=guestbook.length;
-          renderHostRSVPTable(rsvps);renderHostGuestbookGrid(guestbook);
+          await refreshPhotoHistory();renderHostRSVPTable(rsvps);renderHostGuestbookGrid(guestbook);
           const grid=document.getElementById('host-guestbook-grid');
           [...grid.children].forEach((card,i)=>{
             const note=guestbook[i];if(!note)return;
@@ -1563,12 +1566,24 @@
           finally{btn.disabled=false}
         }
         async function approveGuestbook(id){try{await api('admin/approve',{method:'POST',body:JSON.stringify({id})});await loadHostDashboardData();await refreshGuestbook()}catch(e){alert(e.message)}}
+        let photoHistory=[], photoBusy=false, photoHistoryReady=false;
+        const photoAddress=r=>String(r.email||'').trim().toLowerCase();
+        const photoLatest=r=>photoHistory.find(h=>h.email===photoAddress(r));
+        function photoEligible(){return [...new Map(secureRsvps.filter(r=>r.attendance==='accept'&&/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(photoAddress(r))).map(r=>[photoAddress(r),r])).values()]}
+        async function refreshPhotoHistory(){
+          const counts=document.getElementById('photo-counts'), list=document.getElementById('photo-history-list');
+          try{photoHistory=await api('admin/photo-history');photoHistoryReady=true;const eligible=photoEligible();counts.textContent=['accepted','failed','sending'].map(k=>k+': '+eligible.filter(r=>photoLatest(r)?.status===k).length).join(' · ')+' · Not recorded: '+eligible.filter(r=>!photoLatest(r)).length;list.replaceChildren();for(const h of photoHistory){const line=document.createElement('div');line.textContent=h.email+' — '+h.status+' — '+h.created_at+(h.email_id?' — '+h.email_id:'');line.style.overflowWrap='anywhere';list.append(line)}}catch(e){photoHistoryReady=false;counts.textContent='History unavailable: '+e.message}document.getElementById('photo-bulk').disabled=!photoHistoryReady||photoBusy;
+        }
         async function sendPhotoInvitation(button){
-          const r=secureRsvps.find(x=>String(x.id)===button.closest('tr').dataset.rsvpId);
-          if(!r||r.attendance!=='accept'||!confirm('Send photo upload invitation and guest passcode to '+r.name+' at '+r.email+'?'))return;
-          const status=button.parentElement.querySelector('.photo-invite-status');
-          button.disabled=true;status.textContent='Sending…';
-          try{const result=await api('admin/photo-invitation',{method:'POST',body:JSON.stringify({id:r.id})});if(!result?.emailId)throw new Error('No email ID returned. Check deployment and API response.');status.textContent='Accepted by Resend: '+result.emailId;button.textContent='Send Photo Invitation again';}catch(e){status.textContent='Not confirmed: '+e.message;}finally{button.disabled=false;}
+          const r=secureRsvps.find(x=>String(x.id)===button.closest('tr').dataset.rsvpId);if(!r||photoBusy||!photoHistoryReady)return;
+          const resend=photoLatest(r)?.status==='accepted';if(!confirm((resend?'Resend':'Send')+' photo invitation to '+r.email+'?'))return;
+          photoBusy=true;button.disabled=true;const status=button.parentElement.querySelector('.photo-invite-status');status.textContent='Sending…';
+          try{const result=await api('admin/photo-invitation',{method:'POST',body:JSON.stringify({id:r.id,resend})});if(!result.emailId)throw Error('No email ID');status.textContent='Accepted';}catch(e){status.textContent=e.message;alert(e.message)}finally{photoBusy=false;await refreshPhotoHistory();filterRSVPTable()}
+        }
+        async function sendAllPhotoInvitations(){
+          if(photoBusy||!photoHistoryReady)return;const targets=photoEligible().filter(r=>!['accepted','sending'].includes(photoLatest(r)?.status));if(!targets.length){alert('No eligible unsent invitations.');return}if(!confirm('Send photo invitations to '+targets.length+' unique email addresses? Previously sent invitations before this update are not recorded.'))return;
+          photoBusy=true;const btn=document.getElementById('photo-bulk'),status=document.getElementById('photo-bulk-status');btn.disabled=true;let ok=0,failed=0;
+          try{for(const r of targets){try{const result=await api('admin/photo-invitation',{method:'POST',body:JSON.stringify({id:r.id})});if(!result.emailId)throw Error('No email ID');ok++}catch(e){failed++}status.textContent=`Processed ${ok+failed}/${targets.length} · Accepted ${ok} · Not confirmed ${failed}`;await new Promise(resolve=>setTimeout(resolve,650))}}finally{photoBusy=false;await refreshPhotoHistory();filterRSVPTable()}
         }
         async function sendWeddingReminder(button){
           const id=button.closest('tr').dataset.rsvpId;
